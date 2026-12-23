@@ -70,7 +70,7 @@
   function playMusic() { music.volume = 0.8; music.currentTime = 0; music.play().catch(() => {}); }
   function stopMusic() { music.pause(); music.currentTime = 0; }
   document.querySelector('#check').onclick = () => { const code = inputs.map(i => i.value).join(''); const msg = document.querySelector('#message'); if (code === '4531') { msg.textContent = ''; document.querySelector('#vault').style.display = 'block'; document.querySelector('#vault').scrollIntoView({behavior:'smooth'}); } else { msg.textContent = '정답이 아닙니다. 다시 시도하십시오.'; const again = document.createElement('button'); again.className='secondary'; again.textContent='다시하기'; again.onclick=() => { showScare('wrong'); }; msg.append(again); } };
-  function showScare(kind) { const image = document.querySelector('#scareImage'); image.src = kind === '0321' ? 'scare-0321.png' : 'scare-0613.png'; document.querySelector('#jumpscare').classList.add('show'); playMusic(); }
+  function showScare(kind) { const image = document.querySelector('#scareImage'); image.src = kind === '0321' ? 'scare-0321.png' : kind === '0613' ? 'scare-0613.png' : 'scare-0613.png'; document.querySelector('#jumpscare').classList.add('show'); playMusic(); if (kind === 'wrong') { setTimeout(() => { document.querySelector('#jumpscare').classList.remove('show'); stopMusic(); }, 3000); } }
   document.querySelectorAll('[data-number]').forEach(note => note.onclick = async () => {
     if (note.dataset.opened === 'true') return;
     note.dataset.opened = 'true';
