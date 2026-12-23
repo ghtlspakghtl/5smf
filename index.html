@@ -51,7 +51,7 @@
   <section id="vault"><div class="eyebrow">ACCESS GRANTED</div><h2>금고 비밀번호를 확인하십시오.</h2><div class="vault-code"><span id="number0321">????</span> + <span id="number0613">????</span> = ?</div><p class="intro">두 숫자에 붙은 포스트잇을 각각 눌러야 비밀번호를 확인할 수 있습니다.</p><button class="secondary" id="musicButton">배경음악 재생</button><div class="sticky-row"><div class="sticky" data-number="0321">포스트잇을 떼기<small>첫 번째 숫자</small></div><div class="sticky" data-number="0613">포스트잇을 떼기<small>두 번째 숫자</small></div></div></section>
 </main>
 <div id="jumpscare"><img id="scareImage" class="face" alt="공포 이미지"><div class="scare-text">뒤를 보지 마십시오</div><button class="secondary" id="closeScare">돌아가기</button></div>
-<audio id="bgm" src="bgm.mp3" autoplay loop preload="auto"></audio>
+<video id="scareSound" src="1223.mp4" preload="auto" playsinline style="display:none"></video>
 <script>
   // 문제 내용과 숨겨진 선지는 이 배열만 수정하시면 됩니다.
   const problems = [
@@ -67,10 +67,9 @@
   document.querySelector('#openAnswer').onclick = () => { answerArea.style.display = 'block'; answerArea.querySelector('input').focus(); };
   const inputs = [...document.querySelectorAll('input')];
   inputs.forEach((input, i) => input.oninput = () => { input.value = input.value.replace(/[^0-9]/g, ''); if (input.value && inputs[i+1]) inputs[i+1].focus(); });
-  const music = document.querySelector('#bgm');
-  function playMusic() { music.volume = 0.55; music.play().catch(() => {}); }
-  window.addEventListener('load', playMusic);
-  document.addEventListener('pointerdown', playMusic, { once: true });
+  const music = document.querySelector('#scareSound');
+  function playMusic() { music.volume = 0.8; music.currentTime = 0; music.play().catch(() => {}); }
+  function stopMusic() { music.pause(); music.currentTime = 0; }
   document.querySelector('#musicButton').onclick = playMusic;
   document.querySelector('#check').onclick = () => { const code = inputs.map(i => i.value).join(''); const msg = document.querySelector('#message'); if (code === '4531') { msg.textContent = ''; playMusic(); document.querySelector('#vault').style.display = 'block'; document.querySelector('#vault').scrollIntoView({behavior:'smooth'}); } else { msg.textContent = '정답이 아닙니다. 다시 시도하십시오.'; const again = document.createElement('button'); again.className='secondary'; again.textContent='다시하기'; again.onclick=() => { showScare('wrong'); }; msg.append(again); } };
   function showScare(kind) { const image = document.querySelector('#scareImage'); image.src = kind === '0321' ? 'scare-0321.png' : 'scare-0613.png'; document.querySelector('#jumpscare').classList.add('show'); playMusic(); }
@@ -81,13 +80,14 @@
     showScare(number);
     await new Promise(resolve => setTimeout(resolve, 3000));
     document.querySelector('#jumpscare').classList.remove('show');
+    stopMusic();
     document.querySelector('#number' + number).textContent = number;
     note.textContent = number;
     const caption = document.createElement('small');
     caption.textContent = '확인됨';
     note.appendChild(caption);
   });
-  document.querySelector('#closeScare').onclick=()=>document.querySelector('#jumpscare').classList.remove('show');
+  document.querySelector('#closeScare').onclick=()=>{ document.querySelector('#jumpscare').classList.remove('show'); stopMusic(); };
 </script>
 </body>
 </html>
